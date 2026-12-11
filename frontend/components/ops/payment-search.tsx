@@ -145,7 +145,7 @@ export function PaymentSearch({
                 <li key={payment.id || index}>
                   {payment.id ? (
                     <Link
-                      href={`/payments/${encodeURIComponent(payment.id)}`}
+                      href={`/payments?id=${encodeURIComponent(payment.id)}`}
                       className={`${rowClass} hover:bg-graphite-900`}
                     >
                       {content}

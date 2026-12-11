@@ -139,7 +139,7 @@ export default function SendPage() {
       attemptRef.current = null;
       setAttemptKey(null);
       if (slipRef.current) await leaveSlip(slipRef.current);
-      router.push(`/payments/${payment.id}`);
+      router.push(`/payments?id=${encodeURIComponent(payment.id)}`);
     } catch (caught) {
       inFlightRef.current = false;
       if (caught instanceof ApiError) {

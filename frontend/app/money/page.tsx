@@ -322,7 +322,7 @@ export default function MoneyPage() {
                 <li key={payment.id}>
                   <ArriveRow play={fresh.has(payment.id)} incoming={incoming}>
                     <Link
-                      href={`/payments/${payment.id}`}
+                      href={`/payments?id=${encodeURIComponent(payment.id)}`}
                       className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4"
                     >
                       <span className="min-w-0">

@@ -114,7 +114,7 @@ export default function TransferPage() {
         return;
       }
       if (slipRef.current) await leaveSlip(slipRef.current);
-      router.push(`/payments/${payment.id}`);
+      router.push(`/payments?id=${encodeURIComponent(payment.id)}`);
     } catch (caught) {
       if (caught instanceof ApiError) setError(errorLine(caught));
       else setError(errorLine(caught));

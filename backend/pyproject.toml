@@ -17,3 +17,6 @@ dev = ["pytest==9.2.0"]
 
 [tool.uv]
 package = false
+
+[tool.vercel]
+entrypoint = "app.main:app"

@@ -156,7 +156,7 @@ export function Reconciliation({
                   <p className="text-[11px] leading-5 text-fog-500">
                     payment{" "}
                     <Link
-                      href={`/payments/${encodeURIComponent(issue.paymentId)}`}
+                      href={`/payments?id=${encodeURIComponent(issue.paymentId)}`}
                       className="break-all rounded-[2px] font-mono text-[12px] text-fog-200 underline decoration-fog-500/60 underline-offset-4 hover:text-fog-100"
                     >
                       {issue.paymentId}

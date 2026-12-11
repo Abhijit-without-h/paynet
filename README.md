@@ -29,7 +29,8 @@ not a payment product.
 | Node.js 20+ and npm | Build and run the Next.js app |
 | A PayNet API on `http://127.0.0.1:8000` | The browser never invents a balance or a status |
 | Python 3.12 + [uv](https://docs.astral.sh/uv/) + PostgreSQL 16 | Only to run the local FastAPI backend |
-| A Cloudflare account (optional) | Deploy the static site with Wrangler |
+| A Cloudflare account (optional) | Publish the static frontend with Wrangler |
+| A Vercel account and a Postgres URL (optional) | Host the FastAPI backend and its database |
 
 The frontend can run alone against any API that follows [`CONTRACT.md`](CONTRACT.md).
 Without a reachable API it says so and shows no fake numbers.
@@ -52,7 +53,7 @@ These are local simulator credentials, not real bank logins. The confirmation wo
 | `/` | Demo sign-in; pick an identity, password is prefilled |
 | `/home` | Simulated balance, bank and masked account, payment address, recent payments |
 | `/send` | Look up a practice address, enter rupees, confirm with `SIMULATE` |
-| `/payments/[id]` | Stamped paper receipt with the backend's status and a status check |
+| `/payments?id=…` | Stamped paper receipt with the backend's status and a status check |
 | `/ops` | Admin-only bank simulator controls, status counts, p50/p95/p99, reconciliation, payment-id search |
 
 Money is integer paise on the wire. Rupees are parsed by splitting the string, never by
@@ -121,17 +122,41 @@ asks the backend again. Admin routes require `role=admin`. Full detail is in
 
 ## Deploy
 
-The browser app is a static-friendly Next.js frontend. Build it with the public API URL and
-publish the output to Cloudflare:
+Two pieces, two hosts: the FastAPI app on **Vercel** and the static Next.js export on
+**Cloudflare Pages**.
+
+### Backend on Vercel
+
+The backend directory is a zero-config Vercel FastAPI project (`app.main:app`), using
+Neon Postgres through the Vercel Marketplace. `core.demo_*` tables are created and seeded
+on the first request, so no migrations are needed for the demo.
+
+```bash
+cd backend
+vercel link
+vercel integration accept-terms neon --yes
+vercel integration add neon --name paynet-db --environment production
+vercel env add CORS_ORIGIN_REGEX production   # https://[a-z0-9-]+\.pages\.dev
+vercel deploy --prod
+```
+
+`DATABASE_URL` is provided by the integration. Plain `postgres://` URLs are rewritten to
+the psycopg driver automatically. Set `CORS_ORIGINS` (comma separated) instead of the regex
+if you pin a single frontend origin.
+
+### Frontend on Cloudflare
+
+`PAYNET_STATIC=1` turns on `output: "export"`; the default `next dev`/`next build` path is
+unchanged.
 
 ```bash
 cd frontend
-NEXT_PUBLIC_API_URL="https://your-api.example" npm run build
+PAYNET_STATIC=1 NEXT_PUBLIC_API_URL="https://your-api.vercel.app" npx next build
 npx wrangler pages deploy out --project-name paynet
 ```
 
-The deployed page is the interface only. Point `NEXT_PUBLIC_API_URL` at a reachable PayNet
-API; `127.0.0.1:8000` only works on the machine running the backend.
+The API URL is compiled into the bundle, so rebuild the frontend when the backend URL
+changes. For a local backend use `NEXT_PUBLIC_API_URL="http://127.0.0.1:8000"`.
 
 ## Project layout
 
